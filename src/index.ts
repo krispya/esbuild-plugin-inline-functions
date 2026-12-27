@@ -26,6 +26,7 @@ import {
 	logMetadataCollectionForFile,
 	logMetadataCollectionSummary,
 } from './utils/debug-logging';
+import { parseSource } from './utils/parse-source';
 import { FollowPackageImportsOption, ResolveImportHook } from './utils/resolve-module-path';
 import { resetResolutionConfig, setResolutionConfig } from './utils/resolution-config';
 
@@ -320,11 +321,7 @@ export const unplugin = createUnplugin<InlineFunctionsOptions | undefined>((opti
 				const contents = fs.readFileSync(filePath, 'utf8');
 				const hash = hashContent(contents);
 
-				const ast = parse(contents, {
-					sourceType: 'module',
-					plugins: ['typescript', 'jsx'],
-					sourceFilename: filePath,
-				});
+				const ast = parseSource(contents, filePath);
 
 				astCache.set(`${filePath}\0${hash}`, ast);
 				collectMetadata(ast);
@@ -500,12 +497,7 @@ export const unplugin = createUnplugin<InlineFunctionsOptions | undefined>((opti
 			}
 
 			try {
-				const parseModule = () =>
-					parse(code, {
-						sourceType: 'module',
-						plugins: ['typescript', 'jsx'],
-						sourceFilename: id,
-					});
+				const parseModule = () => parseSource(code, id);
 				const run = (ast: ReturnType<typeof parseModule>) => {
 					const expansions = new Map<t.Function, Expansion[]>();
 					const output = inlineFunctions(ast, {

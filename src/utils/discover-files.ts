@@ -1,13 +1,10 @@
-import { parse } from '@babel/parser';
 import chalk from 'chalk';
 import fg from 'fast-glob';
 import fs from 'node:fs';
 import path from 'node:path';
 import { findReferencedFiles, FollowImportsOption } from './find-referenced-files';
-import {
-	FollowPackageImportsOption,
-	ResolveImportHook,
-} from './resolve-module-path';
+import { parseSource } from './parse-source';
+import { FollowPackageImportsOption, ResolveImportHook } from './resolve-module-path';
 
 export type DebugOption = boolean | 'verbose' | undefined;
 
@@ -77,11 +74,7 @@ export function discoverFilesViaReferences(
 
 		try {
 			const contents = fs.readFileSync(filePath, 'utf8');
-			const ast = parse(contents, {
-				sourceType: 'module',
-				plugins: ['typescript', 'jsx'],
-				sourceFilename: filePath,
-			});
+			const ast = parseSource(contents, filePath);
 
 			const referencedFiles = findReferencedFiles(
 				ast,
